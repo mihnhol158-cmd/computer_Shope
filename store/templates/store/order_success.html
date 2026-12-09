@@ -1,0 +1,14 @@
+{% extends "store/base.html" %}
+{% block title %}បញ្ជាទិញជោគជ័យ — {{ store.name }}{% endblock %}
+{% block content %}
+<div class="panel max-w-xl mx-auto text-center py-space-xl space-y-space-md">
+  <span class="material-symbols-outlined text-[64px] text-tertiary">check_circle</span>
+  <h1 class="font-headline-lg text-headline-lg font-bold">អរគុណ {{ order.full_name }}!</h1>
+  <p class="text-on-surface-variant">ការបញ្ជាទិញលេខ <strong class="text-on-surface">#{{ order.id }}</strong> ត្រូវបានទទួលហើយ។ ស្ថានភាព: <span class="badge">{{ order.get_status_display }}</span></p>
+  <p>សរុប: <strong class="text-primary-container">${{ order.total|floatformat:"-2g" }}</strong> · {{ order.get_payment_method_display }}</p>
+  <div class="flex justify-center gap-space-sm">
+    <a class="btn-primary" href="{% url 'store:order_detail' order.id %}">មើលការបញ្ជាទិញ</a>
+    <a class="btn-ghost" href="{% url 'store:catalog' %}">‹ ត្រឡប់ទៅហាង</a>
+  </div>
+</div>
+{% endblock %}

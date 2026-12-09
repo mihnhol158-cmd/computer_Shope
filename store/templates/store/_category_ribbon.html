@@ -1,0 +1,6 @@
+<div class="flex items-center gap-space-sm overflow-x-auto py-space-sm mb-space-lg">
+  <a href="{% url 'store:catalog' %}" class="px-space-md py-2 rounded-xl font-headline-sm text-[13px] tracking-wide font-semibold flex items-center gap-2 whitespace-nowrap {% if not category %}bg-primary-container text-on-primary-container shadow-md shadow-primary-container/20{% else %}bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}"><span class="material-symbols-outlined text-[18px]">grid_view</span> ទាំងអស់ (All Products)</a>
+  {% for c in nav_categories %}
+  <a href="{% url 'store:category' c.slug %}" class="px-space-md py-2 rounded-xl font-headline-sm text-[13px] tracking-wide font-medium flex items-center gap-2 whitespace-nowrap {% if category == c %}bg-primary-container text-on-primary-container shadow-md shadow-primary-container/20{% else %}bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container{% endif %}"><span class="material-symbols-outlined text-[18px]">{{ c.icon|default:"devices" }}</span> {{ c.name }}</a>
+  {% endfor %}
+</div>

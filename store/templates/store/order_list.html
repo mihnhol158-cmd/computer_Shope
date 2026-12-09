@@ -1,0 +1,22 @@
+{% extends "store/base.html" %}
+{% block title %}ការបញ្ជាទិញរបស់ខ្ញុំ — {{ store.name }}{% endblock %}
+{% block content %}
+<h1 class="font-headline-lg text-headline-lg font-bold mb-space-md">ការបញ្ជាទិញរបស់ខ្ញុំ (My Orders)</h1>
+{% if orders %}
+<div class="panel overflow-x-auto">
+  <table class="tbl">
+    <tr><th>Order</th><th>កាលបរិច្ឆេទ</th><th>ចំនួនទំនិញ</th><th>សរុប</th><th>ស្ថានភាព</th><th></th></tr>
+    {% for o in orders %}
+    <tr>
+      <td class="font-mono">#{{ o.id }}</td><td>{{ o.created_at|date:"d M Y" }}</td><td>{{ o.items.count }}</td>
+      <td class="font-semibold">${{ o.total|floatformat:"-2g" }}</td>
+      <td><span class="badge">{{ o.get_status_display }}</span></td>
+      <td><a href="{% url 'store:order_detail' o.id %}" class="text-primary-container hover:text-primary">លម្អិត ›</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="panel text-center py-space-xl space-y-space-md"><p class="text-on-surface-variant">អ្នកមិនទាន់មានការបញ្ជាទិញទេ។</p><a href="{% url 'store:catalog' %}" class="btn-primary">ចាប់ផ្តើមទិញទំនិញ</a></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "store/base.html" %}
+{% block title %}Order #{{ order.id }} — {{ store.name }}{% endblock %}
+{% block content %}
+<h1 class="font-headline-lg text-headline-lg font-bold mb-space-sm">Order #{{ order.id }} <span class="badge align-middle">{{ order.get_status_display }}</span></h1>
+{% if steps %}
+<div class="grid grid-cols-4 gap-2 my-space-md">
+  {% for s in steps %}<div class="text-center py-2 rounded-lg text-[13px] font-semibold {% if s.done %}bg-primary-container text-on-primary-container{% else %}bg-surface-container-low text-on-surface-variant{% endif %}">{{ s.label }}</div>{% endfor %}
+</div>
+{% else %}<p class="text-error font-semibold my-space-md">ការបញ្ជាទិញនេះត្រូវបានលុបចោល (Cancelled)។</p>{% endif %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+  <div class="panel">
+    <h2 class="font-headline-sm text-headline-sm font-semibold mb-2">ទំនិញ</h2>
+    <table class="tbl">
+      {% for i in order.items.all %}<tr><td>{{ i.quantity }} × {{ i.product.name }}</td><td class="text-right">${{ i.cost|floatformat:"-2g" }}</td></tr>{% endfor %}
+      <tr><td class="font-bold">សរុប</td><td class="text-right font-extrabold text-primary-container">${{ order.total|floatformat:"-2g" }}</td></tr>
+    </table>
+  </div>
+  <div class="panel space-y-2">
+    <h2 class="font-headline-sm text-headline-sm font-semibold">ការដឹកជញ្ជូន</h2>
+    <p><strong>{{ order.full_name }}</strong><br><span class="text-on-surface-variant">{{ order.phone }} · {{ order.email }}</span></p>
+    <p>{{ order.address|linebreaksbr }}</p>
+    <p class="text-on-surface-variant font-body-sm">ទូទាត់: {{ order.get_payment_method_display }}<br>កាលបរិច្ឆេទ: {{ order.created_at|date:"d M Y, H:i" }}</p>
+  </div>
+</div>
+{% if user.is_authenticated %}<p class="mt-space-md"><a class="text-primary-container" href="{% url 'store:order_list' %}">‹ ការបញ្ជាទិញទាំងអស់</a></p>{% endif %}
+{% endblock %}

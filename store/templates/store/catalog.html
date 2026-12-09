@@ -1,0 +1,105 @@
+{% extends "store/base.html" %}
+{% block title %}{% if category %}{{ category.name }}{% else %}ទំនិញទាំងអស់{% endif %} — {{ store.name }}{% endblock %}
+{% block main %}
+<section class="max-w-[1440px] w-full mx-auto px-margin py-space-lg">
+  {% include "store/_category_ribbon.html" %}
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+
+    <aside class="lg:col-span-3">
+      <form id="filterForm" method="get" action="" class="bg-surface-container-low rounded-xl p-space-md space-y-space-lg shadow-sm lg:sticky lg:top-32">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline-sm text-headline-sm font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-primary-container">tune</span> តម្រងស្វែងរក (Filters)</h2>
+          <a href="{{ request.path }}" class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container uppercase tracking-wider">កំណត់ឡើងវិញ</a>
+        </div>
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        {% if cat_param %}<input type="hidden" name="cat" value="{{ cat_param }}">{% endif %}
+        {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+
+        <label class="flex items-center justify-between cursor-pointer gap-3">
+          <span><span class="block font-body-md text-body-md font-medium">មានក្នុងស្តុក (In-Stock Only)</span><span class="block font-body-sm text-body-sm text-on-surface-variant">បង្ហាញតែទំនិញអាចដឹកភ្លាម</span></span>
+          <span class="relative shrink-0">
+            <input type="checkbox" name="in_stock" value="1" class="sr-only peer" {% if in_stock %}checked{% endif %}>
+            <span class="block w-10 h-6 rounded-full bg-surface-container-highest peer-checked:bg-primary-container transition-colors"></span>
+            <span class="absolute left-1 top-1 w-4 h-4 rounded-full bg-on-surface peer-checked:translate-x-4 peer-checked:bg-on-primary-container transition-transform"></span>
+          </span>
+        </label>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between"><span class="font-title-md text-title-md font-semibold">កម្រិតតម្លៃ (Max Price)</span><span id="priceDisplay" class="font-mono text-tertiary font-semibold">$0 - ${{ max_value }}</span></div>
+          <input type="range" name="max_price" min="0" max="{{ price_ceiling }}" step="50" value="{{ max_value }}" class="w-full accent-primary-container cursor-pointer"
+                 oninput="document.getElementById('priceDisplay').textContent='$0 - $'+Number(this.value).toLocaleString()">
+          <div class="flex justify-between font-mono text-[11px] text-outline"><span>$0</span><span>${{ price_ceiling }}</span></div>
+        </div>
+
+        <div class="space-y-2">
+          <span class="font-title-md text-title-md font-semibold block">សម្រាប់ប្រើប្រាស់ (Best for)</span>
+          <select name="use" class="field">
+            <option value="">ទាំងអស់</option>
+            {% for key, label in usages %}<option value="{{ key }}" {% if use == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+
+        {% if brand_facets %}
+        <div class="space-y-2">
+          <span class="font-title-md text-title-md font-semibold block">ម៉ាកផលិតផល (Brands)</span>
+          {% for b in brand_facets %}
+          <label class="flex items-center justify-between cursor-pointer text-on-surface-variant hover:text-on-surface">
+            <span class="flex items-center gap-2"><input type="checkbox" name="brand" value="{{ b.name }}" class="accent-primary-container" {% if b.checked %}checked{% endif %}> {{ b.name }}</span>
+            <span class="font-mono text-[11px] bg-surface-container px-1.5 rounded">{{ b.n }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if gpu_facets %}
+        <div class="space-y-2">
+          <span class="font-title-md text-title-md font-semibold block">កាតក្រាហ្វិក (GPU)</span>
+          {% for x in gpu_facets %}
+          <label class="flex items-center gap-2 cursor-pointer text-on-surface-variant hover:text-on-surface"><input type="checkbox" name="gpu" value="{{ x.name }}" class="accent-primary-container" {% if x.checked %}checked{% endif %}> {{ x.name }}</label>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn-primary w-full"><span class="material-symbols-outlined text-[18px]">filter_alt</span> ប្រើតម្រង (Apply)</button>
+
+        <div class="rounded-xl bg-surface-container p-space-md space-y-2">
+          <span class="material-symbols-outlined text-tertiary-fixed">support_agent</span>
+          <p class="font-title-md text-title-md font-semibold">ត្រូវការប្រឹក្សាឥតគិតថ្លៃ?</p>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">ក្រុមវិស្វករកុំព្យូទ័រជំនាញ {{ store.name }} ត្រៀមឆ្លើយតបគ្រប់សំណួរ និងជួយជ្រើសរើស Spec ត្រឹមត្រូវតាមថវិកា។</p>
+          <p class="font-mono text-tertiary font-semibold">Call {{ store.phone }}</p>
+        </div>
+      </form>
+    </aside>
+
+    <div class="lg:col-span-9 space-y-space-md">
+      <div class="bg-surface-container-low px-space-md py-3 rounded-xl flex flex-wrap items-center justify-between gap-space-sm shadow-sm">
+        <div class="flex items-center gap-space-sm">
+          <h1 class="font-headline-sm text-headline-sm font-semibold">{% if q %}លទ្ធផលសម្រាប់ “{{ q }}”{% elif category %}{{ category.name }}{% else %}ទំនិញទាំងអស់{% endif %}</h1>
+          <span class="badge font-mono">{{ total }} PRODUCTS</span>
+        </div>
+        <label class="flex items-center gap-2"><span class="font-body-sm text-body-sm text-on-surface-variant">តម្រៀបតាម:</span>
+          <select name="sort" form="filterForm" onchange="document.getElementById('filterForm').submit()" class="bg-surface-container text-on-surface font-body-sm text-body-sm px-3 py-1.5 rounded-lg outline-none cursor-pointer">
+            <option value="" {% if not sort %}selected{% endif %}>ទំនិញពេញនិយម (Featured)</option>
+            <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>តម្លៃ: ពីទាបទៅខ្ពស់</option>
+            <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>តម្លៃ: ពីខ្ពស់ទៅទាប</option>
+            <option value="newest" {% if sort == "newest" %}selected{% endif %}>ទំនិញមកដល់ថ្មីៗ</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-space-md">
+        {% for p in products %}{% include "store/_product_card.html" %}
+        {% empty %}<p class="text-on-surface-variant col-span-full py-space-xl text-center">រកមិនឃើញទំនិញដែលត្រូវនឹងតម្រងរបស់អ្នកទេ។</p>{% endfor %}
+      </div>
+
+      {% if products.has_other_pages %}
+      <div class="flex items-center justify-center gap-space-md pt-space-md">
+        {% if products.has_previous %}<a class="btn-ghost" href="?{{ page_query }}&page={{ products.previous_page_number }}">‹ មុន</a>{% endif %}
+        <span class="font-mono text-on-surface-variant">{{ products.number }} / {{ products.paginator.num_pages }}</span>
+        {% if products.has_next %}<a class="btn-ghost" href="?{{ page_query }}&page={{ products.next_page_number }}">បន្ទាប់ ›</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

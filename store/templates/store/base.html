@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html class="dark" lang="km">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}{{ store.name }}{% endblock %}</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>html,body{margin:0;padding:0}body{overscroll-behavior:none}.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}</style>
+<script src="https://cdn.tailwindcss.com"></script>
+{% include "store/_tailwind_config.html" %}
+<style type="text/tailwindcss">
+  @layer components {
+    .field { @apply block w-full bg-surface-container-low text-on-surface rounded-lg px-3 py-2 outline-none ring-1 ring-outline-variant focus:ring-primary-container placeholder:text-outline; }
+    .btn-primary { @apply inline-flex items-center justify-center gap-1 px-4 py-2 rounded-lg bg-primary-container hover:bg-primary-fixed text-on-primary-container font-headline-sm text-[13px] font-bold shadow-md shadow-primary-container/20 transition-all disabled:bg-surface-container-high disabled:text-outline disabled:shadow-none disabled:cursor-not-allowed; }
+    .btn-ghost { @apply inline-flex items-center justify-center gap-1 px-4 py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-headline-sm text-[13px] font-semibold transition-colors; }
+    .panel { @apply bg-surface-container-low rounded-xl p-4 shadow-sm; }
+    .chip { @apply px-2 py-0.5 rounded bg-surface-container text-on-surface font-mono text-[11px]; }
+    .badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary-container font-label-md text-[12px]; }
+    .errorlist { @apply list-none p-0 mt-1 text-error text-body-sm; }
+    .tbl { @apply w-full text-left; }
+    .tbl th { @apply py-3 px-2 text-on-surface-variant font-label-md uppercase tracking-wider border-b border-outline-variant; }
+    .tbl td { @apply py-3 px-2 border-b border-outline-variant/50; }
+  }
+</style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container">
+<header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+<div class="h-28 max-w-[1440px] mx-auto px-margin flex flex-col justify-between py-space-xs">
+  <div class="flex items-center justify-between gap-space-lg">
+    <a href="{% url 'store:home' %}" class="flex items-center gap-space-md">
+      <span class="material-symbols-outlined text-primary-container text-[32px]">memory</span>
+      <div class="flex flex-col">
+        <span class="font-headline-sm text-headline-sm text-primary tracking-tight font-bold leading-none">{{ store.name }}</span>
+        <span class="font-body-sm text-body-sm text-on-surface-variant leading-tight hidden sm:inline-block">{{ store.tagline }}</span>
+      </div>
+    </a>
+    <form action="{% url 'store:catalog' %}" method="get" class="flex-1 max-w-2xl hidden md:flex items-center">
+      <div class="flex w-full items-center bg-surface-container-low rounded-xl px-space-sm py-1.5 focus-within:ring-1 focus-within:ring-primary-container transition-all">
+        <select name="cat" class="bg-transparent text-on-surface-variant font-body-sm text-body-sm pr-2 outline-none cursor-pointer hover:text-on-surface transition-colors">
+          <option class="bg-surface-container-high text-on-surface" value="">ទាំងអស់ (All)</option>
+          {% for c in nav_categories %}<option class="bg-surface-container-high text-on-surface" value="{{ c.slug }}">{{ c.name }}</option>{% endfor %}
+        </select>
+        <div class="w-px h-5 bg-surface-variant mx-2"></div>
+        <input name="q" value="{{ q|default:'' }}" class="w-full bg-transparent text-on-surface placeholder:text-outline font-body-md text-body-md px-2 outline-none" placeholder="ស្វែងរកកុំព្យូទ័រ, ម៉ាក, គ្រឿងបន្លាស់..." type="text"/>
+        <button type="submit" class="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-primary-container hover:text-on-primary-container text-on-surface flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]">search</span></button>
+      </div>
+    </form>
+    <div class="flex items-center gap-space-md">
+      <div class="hidden lg:flex items-center gap-space-sm bg-surface-container px-space-md py-1.5 rounded-full">
+        <span class="material-symbols-outlined text-tertiary-fixed text-[20px]">support_agent</span>
+        <div class="flex flex-col text-right">
+          <span class="font-label-sm text-label-sm text-tertiary tracking-wider font-semibold">{{ store.phone }}</span>
+          <span class="font-body-sm text-body-sm text-on-surface-variant leading-tight">ដឹកជញ្ជូនទូទាំងប្រទេស</span>
+        </div>
+      </div>
+      <a href="{% url 'store:cart_detail' %}"​ class="relative p-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors flex items-center justify-center" aria-label="Cart">
+        <span class="material-symbols-outlined text-[22px]">shopping_cart</span>
+        {% if cart_count %}<span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm flex items-center justify-center font-bold">{{ cart_count }}</span>{% endif %}
+      </a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'store:order_list' %}" class="hidden sm:inline text-on-surface-variant hover:text-on-surface">ការបញ្ជាទិញរបស់ខ្ញុំ</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button type="submit" class="btn-ghost !py-1.5" title="Logout">{{ user.username }} <span class="material-symbols-outlined text-[16px]">logout</span></button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn-primary !py-1.5"><span class="material-symbols-outlined text-[16px]">person</span> ចូលគណនី</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="flex items-center justify-between pt-1 overflow-x-auto">
+    <nav class="flex items-center gap-space-sm">
+      {% url 'store:home' as home_url %}{% url 'store:catalog' as shop_url %}
+      <a href="{{ home_url }}" class="px-space-md py-1.5 transition-colors whitespace-nowrap {% if request.path == home_url %}text-primary-container font-semibold bg-surface-container rounded-lg{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">ទំព័រដើម</a>
+      <a href="{{ shop_url }}" class="px-space-md py-1.5 transition-colors whitespace-nowrap {% if request.path == shop_url %}text-primary-container font-semibold bg-surface-container rounded-lg{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">ទំនិញទាំងអស់</a>
+      {% for c in nav_categories %}{% url 'store:category' c.slug as curl %}
+      <a href="{{ curl }}" class="px-space-md py-1.5 transition-colors whitespace-nowrap {% if request.path == curl %}text-primary-container font-semibold bg-surface-container rounded-lg{% else %}text-on-surface-variant hover:text-on-surface{% endif %}">{{ c.name }}</a>
+      {% endfor %}
+      <select onchange="if(this.value)location.href=this.value" class="bg-transparent text-on-surface-variant hover:text-on-surface px-space-sm py-1.5 outline-none cursor-pointer whitespace-nowrap">
+        <option class="bg-surface-container-high" value="">Shop by Use</option>
+        {% for key, label in nav_usages %}<option class="bg-surface-container-high text-on-surface" value="{{ shop_url }}?use={{ key }}">{{ label }}</option>{% endfor %}
+      </select>
+    </nav>
+    <div class="hidden xl:flex items-center gap-space-md text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
+      <span class="flex items-center gap-1 text-tertiary"><span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span> Official Warranty</span>
+      <span class="text-outline-variant">|</span><span>Fast Delivery</span>
+    </div>
+  </div>
+</div>
+</header>
+
+<main class="w-full pt-28 bg-surface min-h-screen">
+  {% if messages %}
+  <div class="max-w-[1440px] mx-auto px-margin pt-space-md space-y-2">
+    {% for m in messages %}
+    <div class="flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-surface-container-low ring-1 {% if m.tags == 'error' %}ring-error text-error{% elif m.tags == 'success' %}ring-tertiary text-tertiary{% else %}ring-outline-variant text-on-surface{% endif %}">
+      <span class="material-symbols-outlined text-[20px]">{% if m.tags == 'error' %}error{% elif m.tags == 'success' %}check_circle{% else %}info{% endif %}</span>{{ m }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% block main %}<div class="max-w-[1440px] mx-auto px-margin py-space-lg">{% block content %}{% endblock %}</div>{% endblock %}
+</main>
+
+<footer class="w-full bg-surface-container-lowest text-on-surface-variant py-space-xl">
+<div class="max-w-[1440px] mx-auto px-margin">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-xl pb-space-xl mb-space-lg">
+    <div class="space-y-space-md">
+      <div class="flex items-center gap-space-sm"><span class="font-headline-sm text-headline-sm text-primary font-bold">{{ store.name }}</span><span class="font-label-sm text-label-sm bg-primary-container/20 text-primary-container px-2 py-0.5 rounded">Cambodia</span></div>
+      <p class="font-body-md text-body-md leading-relaxed">ហាងផ្គត់ផ្គង់កុំព្យូទ័រយួរដៃ ម៉ាស៊ីន Gaming Rig និងគ្រឿងបន្លាស់កុំព្យូទ័របច្ចេកវិទ្យាខ្ពស់ឈានមុខគេ ប្រកបដោយទំនុកចិត្តនិងគុណភាពខ្ពស់។</p>
+      <div class="flex items-center gap-space-sm pt-space-xs"><span class="w-2 h-2 rounded-full bg-tertiary"></span><span class="font-body-sm text-body-sm text-on-surface">ការធានាផ្លូវការ 1 ទៅ 3 ឆ្នាំ លើគ្រប់ផលិតផល</span></div>
+    </div>
+    <div class="space-y-space-md">
+      <h3 class="font-title-md text-title-md text-on-surface uppercase tracking-wider font-semibold">សេវាកម្ម &amp; ការគាំទ្រ</h3>
+      <ul class="space-y-space-sm font-body-md text-body-md">
+        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">local_shipping</span> ដឹកជញ្ជូនរហ័សទូទាំង ២៥ ខេត្ត/ក្រុង</li>
+        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">build</span> សេវាកម្មដំឡើង Custom Rig ដោយឥតគិតថ្លៃ</li>
+        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">verified</span> ត្រួតពិនិត្យ និងជួសជុលបច្ចេកទេសជំនាញ</li>
+        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">support_agent</span> ផ្នែកបម្រើអតិថិជន Telegram Support 24/7</li>
+      </ul>
+    </div>
+    <div class="space-y-space-md">
+      <h3 class="font-title-md text-title-md text-on-surface uppercase tracking-wider font-semibold">ទំនាក់ទំនង &amp; ទីតាំង</h3>
+      <ul class="space-y-space-sm font-body-md text-body-md">
+        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary-container">call</span> {{ store.phone }}{% if store.phone2 %} / {{ store.phone2 }}{% endif %}</li>
+        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary-container">location_on</span> {{ store.address }}</li>
+        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary-container">schedule</span> បើកដំណើរការ: {{ store.hours }}</li>
+      </ul>
+    </div>
+    <div class="space-y-space-md">
+      <h3 class="font-title-md text-title-md text-on-surface uppercase tracking-wider font-semibold">វិធីសាស្ត្រទូទាត់ប្រាក់</h3>
+      <p class="font-body-sm text-body-sm">ងាយស្រួល សុវត្ថិភាព តាមរយៈធនាគារក្នុងស្រុក និងអន្តរជាតិ:</p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <span class="px-2.5 py-1 rounded bg-surface-container font-label-md text-label-md text-on-surface font-semibold">KHQR</span>
+        <span class="px-2.5 py-1 rounded bg-surface-container font-label-md text-label-md text-on-surface font-semibold">ABA Bank</span>
+        <span class="px-2.5 py-1 rounded bg-surface-container font-label-md text-label-md text-on-surface font-semibold">Wing Bank</span>
+        <span class="px-2.5 py-1 rounded bg-surface-container font-label-md text-label-md text-on-surface font-semibold">Visa / Master</span>
+        <span class="px-2.5 py-1 rounded bg-surface-container font-label-md text-label-md text-on-surface font-semibold">Cash on Delivery</span>
+      </div>
+    </div>
+  </div>
+  <div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-outline">
+    <p>© {% now "Y" %} {{ store.name }} Cambodia. រក្សាសិទ្ធិគ្រប់យ៉ាង (All rights reserved).</p>
+  </div>
+</div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

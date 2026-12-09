@@ -1,0 +1,195 @@
+{% extends "store/base.html" %}
+{% block title %}{{ product.name }} — {{ store.name }}{% endblock %}
+{% block main %}
+<div class="max-w-[1440px] mx-auto px-margin py-space-md">
+<nav class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm mb-space-lg overflow-x-auto">
+  <a class="hover:text-primary transition-colors whitespace-nowrap" href="{% url 'store:home' %}">ទំព័រដើម</a>
+  <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+  <a class="hover:text-primary transition-colors whitespace-nowrap" href="{% url 'store:category' product.category.slug %}">{{ product.category.name }}</a>
+  <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+  <span class="text-primary font-medium truncate max-w-xs sm:max-w-md">{{ product.name }}</span>
+</nav>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+  <!-- LEFT: gallery -->
+  <div class="lg:col-span-7 flex flex-col gap-space-md">
+    {% with imgs=product.gallery %}
+    <div class="relative w-full aspect-[16/10] bg-surface-container-low rounded-xl overflow-hidden flex items-center justify-center p-space-lg">
+      <div class="absolute top-space-md left-space-md z-10 flex flex-wrap gap-2">
+        <span class="px-2.5 py-1 rounded bg-secondary-container/40 text-secondary-fixed text-label-sm font-label-sm uppercase tracking-wider">{{ product.category.name }}</span>
+        {% if product.usage != "general" %}<span class="px-2.5 py-1 rounded bg-primary-container/15 text-primary-fixed text-label-sm font-label-sm uppercase tracking-wider">{{ product.get_usage_display }}</span>{% endif %}
+      </div>
+      {% if imgs %}<img id="mainImg" src="{{ imgs.0 }}" alt="{{ product.name }}" class="w-full h-full object-contain transition-opacity duration-200">
+      {% else %}<span class="material-symbols-outlined text-[200px] text-outline-variant">{{ product.category.icon|default:"computer" }}</span>{% endif %}
+    </div>
+    {% if imgs|length > 1 %}
+    <div class="grid grid-cols-4 gap-space-sm">
+      {% for u in imgs|slice:":8" %}
+      <button type="button" data-src="{{ u }}" class="thumb-btn relative aspect-[16/10] rounded-lg bg-surface-container-low overflow-hidden p-1.5 transition-all hover:bg-surface-container shadow-sm {% if forloop.first %}ring-2 ring-primary-container{% endif %}">
+        <img src="{{ u }}" alt="{{ product.name }} {{ forloop.counter }}" class="w-full h-full object-contain pointer-events-none">
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm pt-space-xs">
+      <div class="bg-surface-container-low p-space-sm rounded-xl flex items-center gap-space-sm shadow-sm"><span class="material-symbols-outlined text-tertiary-fixed text-[24px]">verified_user</span><div class="flex flex-col"><span class="font-label-md text-label-md uppercase font-semibold">100% Genuine</span><span class="font-body-sm text-body-sm text-on-surface-variant">នាំចូលផ្លូវការ</span></div></div>
+      <div class="bg-surface-container-low p-space-sm rounded-xl flex items-center gap-space-sm shadow-sm"><span class="material-symbols-outlined text-primary-container text-[24px]">bolt</span><div class="flex flex-col"><span class="font-label-md text-label-md uppercase font-semibold">Express Ship</span><span class="font-body-sm text-body-sm text-on-surface-variant">ដឹកជញ្ជូនរហ័សក្នុងភ្នំពេញ</span></div></div>
+      <div class="bg-surface-container-low p-space-sm rounded-xl flex items-center gap-space-sm shadow-sm"><span class="material-symbols-outlined text-secondary-fixed text-[24px]">sync_alt</span><div class="flex flex-col"><span class="font-label-md text-label-md uppercase font-semibold">7 Days Swap</span><span class="font-body-sm text-body-sm text-on-surface-variant">ប្តូរថ្មីបើមានបញ្ហា</span></div></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: purchase panel -->
+  <div class="lg:col-span-5 flex flex-col gap-space-md">
+    <div class="space-y-space-xs">
+      <div class="flex flex-wrap items-center gap-space-xs">
+        {% if product.brand %}<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-secondary font-label-sm text-label-sm tracking-wider uppercase font-semibold">{{ product.brand }}</span>{% endif %}
+        {% if product.warranty_months %}<span class="px-2.5 py-0.5 rounded-full bg-tertiary/15 text-tertiary font-label-sm text-label-sm tracking-wider uppercase font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">verified</span> ធានា {{ product.warranty_months }} ខែ</span>{% endif %}
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">{{ product.name }}</h1>
+      {% if product.short_specs %}<p class="font-body-md text-body-md text-on-surface-variant">{{ product.short_specs }}</p>{% endif %}
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-space-sm py-space-xs">
+      {% if product.model_number %}<span class="font-mono text-[12px] text-primary uppercase">{{ product.model_number }}</span>{% else %}<span></span>{% endif %}
+      {% if product.in_stock %}
+      <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-tertiary/10 text-tertiary"><span class="w-2 h-2 rounded-full bg-tertiary animate-ping"></span><span class="font-body-sm text-body-sm font-semibold">មានក្នុងស្តុក: នៅសល់ {{ product.stock }} គ្រឿង</span></div>
+      {% else %}
+      <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-error-container text-on-error-container"><span class="material-symbols-outlined text-[16px]">block</span><span class="font-body-sm text-body-sm font-semibold">អស់ស្តុក (Out of Stock)</span></div>
+      {% endif %}
+    </div>
+
+    <div class="bg-surface-container-low p-space-md rounded-xl flex items-baseline justify-between gap-space-sm shadow-sm">
+      <div class="flex flex-col">
+        <div class="flex items-baseline gap-space-sm flex-wrap">
+          <span class="font-display-lg text-[40px] leading-none text-primary-container font-bold">${{ product.price|floatformat:"2g" }}</span>
+          {% if product.has_discount %}<span class="font-headline-sm text-headline-sm text-outline line-through">${{ product.old_price|floatformat:"2g" }}</span>{% endif %}
+        </div>
+        {% if product.has_discount %}<span class="font-body-sm text-body-sm text-tertiary pt-1 flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[16px]">savings</span> ចំណេញបាន ${{ product.savings|floatformat:"-2g" }}</span>{% endif %}
+      </div>
+      {% if product.has_discount %}<span class="px-2.5 py-1 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-bold whitespace-nowrap">បញ្ចុះតម្លៃ {{ product.discount_percent }}%</span>{% endif %}
+    </div>
+
+    {% if product.key_specs %}
+    <div class="bg-surface-container-low rounded-xl p-space-md space-y-2.5 shadow-sm">
+      <span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant font-semibold">លក្ខណៈសម្បត្តិលេចធ្លោ (Key Specs)</span>
+      <div class="grid grid-cols-1 gap-2 font-body-sm text-body-sm">
+        {% for icon, label, value in product.key_specs %}
+        <div class="flex items-center justify-between gap-3 p-2 rounded-lg bg-surface-container">
+          <span class="flex items-center gap-2 text-on-surface-variant shrink-0"><span class="material-symbols-outlined text-[18px] text-primary">{{ icon }}</span>{{ label }}:</span>
+          <span class="text-on-surface font-mono text-right">{{ value }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if product.gift_list %}
+    <div class="bg-surface-container-low rounded-xl p-space-md space-y-space-sm shadow-sm">
+      <span class="font-label-md text-label-md uppercase tracking-wider text-tertiary font-semibold flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">featured_seasonal_and_gifts</span> កញ្ចប់កាដូឥតគិតថ្លៃ (Free Gifts)</span>
+      <div class="grid grid-cols-2 gap-2 font-body-sm text-body-sm">
+        {% for g in product.gift_list %}<div class="flex items-center gap-2 bg-surface-container p-2 rounded-lg"><span class="material-symbols-outlined text-[18px] text-tertiary">check_circle</span><span>{{ g }}</span></div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'store:cart_add' product.id %}" class="flex flex-col gap-space-md">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div class="flex items-center gap-space-md pt-space-xs">
+        <span class="font-body-md text-body-md text-on-surface-variant whitespace-nowrap">ចំនួនទិញ:</span>
+        <div class="flex items-center bg-surface-container-low rounded-xl p-1 shadow-sm">
+          <button type="button" id="qtyMinus" class="w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]">remove</span></button>
+          <input id="qtyInput" name="quantity" type="number" value="1" min="1" max="{{ product.stock }}" readonly class="w-12 text-center bg-transparent text-on-surface font-title-md text-title-md focus:outline-none">
+          <button type="button" id="qtyPlus" class="w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors"><span class="material-symbols-outlined text-[18px]">add</span></button>
+        </div>
+        {% if product.in_stock %}<span class="font-body-sm text-body-sm text-outline">(អតិបរមា {{ product.stock }} គ្រឿង)</span>{% endif %}
+      </div>
+      <div class="flex flex-col sm:flex-row gap-space-sm">
+        <button type="submit" {% if not product.in_stock %}disabled{% endif %} class="flex-1 py-3 px-space-md rounded-xl bg-primary-container hover:bg-primary-fixed text-on-primary-container font-headline-sm text-headline-sm flex items-center justify-center gap-2 transition-all shadow-[0_0_24px_-4px_rgba(0,229,255,0.35)] disabled:bg-surface-container-high disabled:text-outline disabled:shadow-none disabled:cursor-not-allowed"><span class="material-symbols-outlined text-[20px]">add_shopping_cart</span> បន្ថែមក្នុងកន្ត្រក</button>
+        <button type="submit" name="buy_now" value="1" {% if not product.in_stock %}disabled{% endif %} class="flex-1 py-3 px-space-md rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-primary font-headline-sm text-headline-sm flex items-center justify-center gap-2 transition-all shadow-sm disabled:text-outline disabled:cursor-not-allowed"><span class="material-symbols-outlined text-[20px]">shopping_bag</span> ទិញភ្លាមៗ</button>
+      </div>
+    </form>
+
+    {% if store.telegram %}
+    <a href="{{ store.telegram }}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-space-md rounded-xl bg-surface-container-low hover:bg-surface-container text-tertiary flex items-center justify-center gap-2 transition-colors shadow-sm"><span class="material-symbols-outlined text-[18px]">chat</span> ផ្ញើសារសួរព័ត៌មានតាម Telegram</a>
+    {% endif %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-space-xs">
+      <div class="p-space-sm rounded-xl bg-surface-container-low flex items-start gap-space-sm shadow-sm"><span class="material-symbols-outlined text-primary-container text-[22px] pt-0.5">local_shipping</span><div class="flex flex-col"><span class="font-title-md text-title-md">ដឹកជញ្ជូនទូទាំងប្រទេស</span><span class="font-body-sm text-body-sm text-on-surface-variant">ភ្នំពេញ ក្នុងថ្ងៃ · ខេត្ត 1-2 ថ្ងៃ</span></div></div>
+      <div class="p-space-sm rounded-xl bg-surface-container-low flex items-start gap-space-sm shadow-sm"><span class="material-symbols-outlined text-tertiary-fixed text-[22px] pt-0.5">published_with_changes</span><div class="flex flex-col"><span class="font-title-md text-title-md">ការធានាផ្លាស់ប្តូរ</span><span class="font-body-sm text-body-sm text-on-surface-variant">ដោះដូរថ្មីក្នុង 7 ថ្ងៃ បើមានបញ្ហាពីរោងចក្រ</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="mt-space-xl pt-space-md">
+  <div class="flex items-center gap-space-sm overflow-x-auto pb-space-sm">
+    <button type="button" id="tabOverviewBtn" onclick="selectTab('overview')" class="tab-btn px-space-lg py-2.5 rounded-xl font-headline-sm text-headline-sm text-on-primary-container bg-primary-container transition-all whitespace-nowrap shadow-sm">បរិយាយលម្អិត (Overview)</button>
+    <button type="button" id="tabSpecsBtn" onclick="selectTab('specs')" class="tab-btn px-space-lg py-2.5 rounded-xl font-headline-sm text-headline-sm text-on-surface-variant hover:text-on-surface bg-surface-container-low transition-all whitespace-nowrap shadow-sm">លក្ខណៈបច្ចេកទេសពេញលេញ (Full Specs)</button>
+  </div>
+  <div id="tabOverview" class="tab-content py-space-lg">
+    <div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm max-w-3xl text-on-surface-variant leading-relaxed">
+      {% if product.description %}{{ product.description|linebreaks }}{% else %}<p>មិនទាន់មានការពិពណ៌នាទេ។</p>{% endif %}
+    </div>
+  </div>
+  <div id="tabSpecs" class="tab-content hidden py-space-lg">
+    <div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm max-w-3xl">
+      <h3 class="font-headline-sm text-headline-sm text-primary mb-space-md flex items-center gap-2"><span class="material-symbols-outlined">data_object</span> តារាងលក្ខណៈបច្ចេកទេស (Specifications)</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+        {% for label, value in product.specs %}
+        <div class="p-3 bg-surface-container rounded-lg"><span class="font-body-sm text-body-sm text-on-surface-variant block">{{ label }}</span><span class="font-title-md text-title-md text-on-surface font-mono">{{ value }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if related %}
+<div class="mt-space-xl pt-space-md mb-space-xl">
+  <div class="flex items-center justify-between mb-space-md">
+    <div><span class="font-label-md text-label-md uppercase tracking-wider text-primary">RECOMMENDED</span><h3 class="font-headline-lg text-headline-lg">ទំនិញស្រដៀងគ្នា</h3></div>
+    <a class="font-title-md text-title-md text-primary-container hover:underline flex items-center gap-1" href="{% url 'store:category' product.category.slug %}">មើលទាំងអស់ <span class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+    {% for p in related %}{% include "store/_product_card.html" %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var input = document.getElementById('qtyInput'), max = parseInt(input.max, 10) || 1;
+  document.getElementById('qtyMinus').addEventListener('click', function () {
+    var v = parseInt(input.value, 10) || 1; if (v > 1) input.value = v - 1;
+  });
+  var plus = document.getElementById('qtyPlus');
+  plus.addEventListener('click', function () {
+    var v = parseInt(input.value, 10) || 1;
+    if (v < max) { input.value = v + 1; }
+    else { plus.classList.add('opacity-50'); setTimeout(function () { plus.classList.remove('opacity-50'); }, 400); }
+  });
+  var main = document.getElementById('mainImg');
+  document.querySelectorAll('.thumb-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (main) { main.src = btn.dataset.src; }
+      document.querySelectorAll('.thumb-btn').forEach(function (b) { b.classList.remove('ring-2', 'ring-primary-container'); });
+      btn.classList.add('ring-2', 'ring-primary-container');
+    });
+  });
+  window.selectTab = function (name) {
+    ['overview', 'specs'].forEach(function (t) {
+      var T = t.charAt(0).toUpperCase() + t.slice(1);
+      var on = t === name;
+      document.getElementById('tab' + T).classList.toggle('hidden', !on);
+      var b = document.getElementById('tab' + T + 'Btn');
+      ['bg-primary-container', 'text-on-primary-container'].forEach(function (c) { b.classList.toggle(c, on); });
+      ['bg-surface-container-low', 'text-on-surface-variant'].forEach(function (c) { b.classList.toggle(c, !on); });
+    });
+  };
+})();
+</script>
+{% endblock %}

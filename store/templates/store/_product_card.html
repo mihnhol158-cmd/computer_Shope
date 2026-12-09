@@ -1,0 +1,41 @@
+<div class="group flex flex-col justify-between bg-surface-container-low rounded-xl p-space-md shadow-sm hover:shadow-xl hover:shadow-primary-container/5 transition-all duration-300">
+  <div>
+    <a href="{{ p.get_absolute_url }}" class="relative w-full h-56 bg-surface-container-lowest rounded-lg overflow-hidden flex items-center justify-center p-3 mb-space-sm">
+      <div class="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1">
+        <span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-[10px] uppercase font-bold tracking-wider">{{ p.category.name }}</span>
+        {% if p.has_discount %}<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-[10px] font-bold">-{{ p.discount_percent }}%</span>{% endif %}
+      </div>
+      <div class="absolute top-2.5 right-2.5 z-10">
+        {% if p.in_stock %}
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-high/90 text-tertiary font-label-sm text-[11px] font-semibold backdrop-blur-sm"><span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>មានក្នុងស្តុក {{ p.stock }} គ្រឿង</span>
+        {% else %}
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-[11px] font-semibold">អស់ស្តុក (Out of Stock)</span>
+        {% endif %}
+      </div>
+      {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}" class="object-contain w-full h-full group-hover:scale-105 transition-transform duration-500 {% if not p.in_stock %}opacity-50 grayscale{% endif %}"/>
+      {% else %}<span class="material-symbols-outlined text-[96px] text-outline-variant group-hover:text-primary-container/60 transition-colors">{{ p.category.icon|default:"computer" }}</span>{% endif %}
+    </a>
+    <div class="space-y-1.5">
+      {% if p.brand %}<span class="font-mono text-[11px] tracking-wider text-outline uppercase">{{ p.brand }}</span>{% endif %}
+      <h3 class="font-headline-sm text-title-md font-bold line-clamp-1"><a href="{{ p.get_absolute_url }}" class="text-on-surface group-hover:text-primary-container transition-colors">{{ p.name }}</a></h3>
+      {% if p.chips %}<div class="flex flex-wrap gap-1.5 py-1">{% for c in p.chips %}<span class="chip">{{ c }}</span>{% endfor %}</div>{% endif %}
+      {% if p.description %}<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">{{ p.description }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="pt-space-md mt-space-sm space-y-space-sm">
+    <div class="flex items-baseline justify-between">
+      <div>
+        <span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">តម្លៃពិសេស</span>
+        <span class="font-display-lg text-[28px] text-primary-container font-extrabold tracking-tight">${{ p.price|floatformat:"-2g" }}</span>
+      </div>
+      {% if p.has_discount %}<span class="font-mono text-outline line-through text-[13px]">${{ p.old_price|floatformat:"-2g" }}</span>{% endif %}
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <a href="{{ p.get_absolute_url }}" class="btn-ghost"><span class="material-symbols-outlined text-[16px]">visibility</span> ព័ត៌មានលម្អិត</a>
+      <form method="post" action="{% url 'store:cart_add' p.id %}">{% csrf_token %}
+        <input type="hidden" name="quantity" value="1"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn-primary w-full" {% if not p.in_stock %}disabled{% endif %}><span class="material-symbols-outlined text-[16px]">add_shopping_cart</span> ទិញឥឡូវ</button>
+      </form>
+    </div>
+  </div>
+</div>

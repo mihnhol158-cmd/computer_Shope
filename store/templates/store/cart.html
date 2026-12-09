@@ -1,0 +1,39 @@
+{% extends "store/base.html" %}
+{% block title %}កន្ត្រកទំនិញ — {{ store.name }}{% endblock %}
+{% block content %}
+<h1 class="font-headline-lg text-headline-lg font-bold mb-space-md">កន្ត្រកទំនិញរបស់អ្នក</h1>
+{% if items %}
+<div class="panel overflow-x-auto">
+  <table class="tbl">
+    <tr><th>ទំនិញ</th><th>តម្លៃមួយ</th><th>ចំនួន</th><th>សរុបរង</th><th></th></tr>
+    {% for i in items %}
+    <tr>
+      <td><a href="{{ i.product.get_absolute_url }}" class="text-on-surface hover:text-primary-container font-semibold">{{ i.product.name }}</a>{% if i.product.brand %}<div class="font-mono text-[11px] text-outline uppercase">{{ i.product.brand }}</div>{% endif %}</td>
+      <td>${{ i.price|floatformat:"-2g" }}</td>
+      <td>
+        <form method="post" action="{% url 'store:cart_update' i.product.id %}" class="flex items-center gap-2">{% csrf_token %}
+          <input type="number" name="quantity" value="{{ i.quantity }}" min="0" max="{{ i.product.stock }}" class="field" style="width:5rem">
+          <button type="submit" class="btn-ghost !py-1.5">Update</button>
+        </form>
+      </td>
+      <td class="font-semibold">${{ i.total_price|floatformat:"-2g" }}</td>
+      <td><form method="post" action="{% url 'store:cart_remove' i.product.id %}">{% csrf_token %}<button type="submit" class="p-1.5 rounded-lg text-on-surface-variant hover:text-error" aria-label="Remove"><span class="material-symbols-outlined">delete</span></button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="flex flex-col items-end gap-space-md mt-space-md">
+  <p class="font-headline-sm text-headline-sm">សរុបរួម: <span class="text-primary-container font-extrabold">${{ cart.total|floatformat:"-2g" }}</span></p>
+  <div class="flex gap-space-sm w-full justify-between">
+    <a href="{% url 'store:catalog' %}" class="btn-ghost">‹ បន្តទិញទំនិញ</a>
+    <a href="{% url 'store:checkout' %}" class="btn-primary !px-6">បន្តទៅទូទាត់ <span class="material-symbols-outlined text-[18px]">arrow_forward</span></a>
+  </div>
+</div>
+{% else %}
+<div class="panel text-center py-space-xl space-y-space-md">
+  <span class="material-symbols-outlined text-[64px] text-outline-variant">shopping_cart</span>
+  <p class="text-on-surface-variant">កន្ត្រករបស់អ្នកទទេ។</p>
+  <a href="{% url 'store:catalog' %}" class="btn-primary">ចាប់ផ្តើមទិញទំនិញ</a>
+</div>
+{% endif %}
+{% endblock %}
